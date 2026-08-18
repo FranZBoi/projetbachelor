@@ -1,6 +1,6 @@
-# Synthèse des mesures — Travail de bachelor
+# Synthèse des mesures - Travail de bachelor
 **Système de suivi autonome pour robot mobile**
-Francesco Corvaglia — HEPIA — août 2026
+Francesco Corvaglia - HEPIA - août 2026
 
 Document de référence pour la rédaction. Chaque résultat est accompagné de
 son protocole et de ses réserves d'interprétation.
@@ -31,7 +31,7 @@ l'alimente : changer d'approche ne demande aucune modification de la
 commande, et deux approches sont comparables à conditions strictement
 égales.
 
-Module `fusion.py` partagé par tous les détecteurs — géométrie URDF,
+Module `fusion.py` partagé par tous les détecteurs - géométrie URDF,
 estimation LiDAR, filtre temporel. **Nécessité méthodologique** : sans cette
 factorisation, comparer MediaPipe à YOLO reviendrait à comparer deux
 implémentations de fusion en même temps que deux détecteurs, et aucune
@@ -58,10 +58,10 @@ utilisable.
 **Conclusion.** Couleur et LiDAR conservent leur cadence nominale sur le
 réseau ; la profondeur s'effondre d'un facteur 6, avec une gigue atteignant
 958 ms. Le producteur n'est pas en cause (26–27 Hz mesurés localement) :
-la cause est la fragmentation UDP — un message de 0,61 Mo se découpe en
+la cause est la fragmentation UDP - un message de 0,61 Mo se découpe en
 plus de 400 paquets, et un seul fragment perdu invalide le message entier.
 
-→ **La carte de profondeur est exclue de la boucle de commande temps réel.**
+-> **La carte de profondeur est exclue de la boucle de commande temps réel.**
 Premier des trois arguments convergents en faveur du LiDAR comme source de
 distance.
 
@@ -69,12 +69,12 @@ distance.
 La découverte DDS échouait initialement malgré un ping fonctionnel : le
 pare-feu du PC bloquait les réponses UDP sur les ports 7400+. L'ICMP passant
 par défaut, le ping donnait une fausse impression de connectivité complète.
-Diagnostic par élimination : `network_mode: host` → ping retour →
-`ros2 multicast send/receive` → `ufw status`.
+Diagnostic par élimination : `network_mode: host` -> ping retour ->
+`ros2 multicast send/receive` -> `ufw status`.
 
 ---
 
-## 3. Calibration caméra ↔ LiDAR
+## 3. Calibration caméra <-> LiDAR
 
 Trois étapes successives, chacune corrigeant la précédente.
 
@@ -84,7 +84,7 @@ minimise l'écart médian. Minimum net à −175°, écart médian 0,300 m contr
 2,027 m au pire décalage.
 
 **2. Lecture de `/tf_static`.** La transformation
-`slamtec_rplidar_a2_link → laser` déclare un lacet de **exactement 180°**.
+`slamtec_rplidar_a2_link -> laser` déclare un lacet de **exactement 180°**.
 Valeur retenue : la géométrie déclarée prime sur l'estimation, que le
 secteur d'échantillonnage ne pouvait de toute façon pas résoudre plus
 finement que sa propre largeur.
@@ -107,9 +107,9 @@ le met à l'échelle automatiquement.
 |---|---|---|
 | Biais signé médian | −0,475 m | **−0,013 m** |
 | LiDAR plus court que profondeur | 92,0 % | **51,2 %** |
-| Écart médian | — | 0,369 m |
+| Écart médian | - | 0,369 m |
 
-Le biais systématique disparaît complètement — 51,2 % équivaut à un tirage
+Le biais systématique disparaît complètement - 51,2 % équivaut à un tirage
 à pile ou face.
 
 ---
@@ -130,7 +130,7 @@ images chacun, détection à 100 %. Bag `02_verite_terrain`.
 | 3,00 m | 88 | 3,142 m | **+0,142 m** | 0,255 m |
 
 Erreur absolue moyenne : **0,127 m**. Biais constant, donc corrigeable.
-Répétabilité remarquable — 2 à 4 mm d'écart-type sur les deux premiers
+Répétabilité remarquable - 2 à 4 mm d'écart-type sur les deux premiers
 paliers.
 
 ### Caméra de profondeur
@@ -145,7 +145,7 @@ Erreur absolue moyenne : **1,387 m**.
 
 **Interprétation.** Le palier à 1 m est correct ; au-delà, les valeurs sont
 aberrantes. L'écart-type de 8 mm au palier 3 indique que l'estimateur mesure
-quelque chose de **fixe** — mur ou plafond derrière la personne — et non la
+quelque chose de **fixe** - mur ou plafond derrière la personne - et non la
 cible. L'Astra fonctionne par lumière structurée infrarouge : à contre-jour,
 le motif projeté est noyé et aucune mesure valide ne revient sur le torse
 au-delà d'environ 1,5 m.
@@ -153,8 +153,8 @@ au-delà d'environ 1,5 m.
 ### Réserves à mentionner
 - Le verdict porte sur **la carte de profondeur telle qu'exploitée ici**
   (médiane sur fenêtre 11×11 px), pas sur le capteur dans l'absolu. Un
-  extracteur plus robuste — masque sur la silhouette, rejet des valeurs
-  incompatibles avec la taille apparente — donnerait probablement mieux.
+  extracteur plus robuste - masque sur la silhouette, rejet des valeurs
+  incompatibles avec la taille apparente - donnerait probablement mieux.
 - Le bag a été tourné à contre-jour, condition défavorable à la lumière
   structurée. Le résultat documente cette condition, pas toutes.
 - Le biais LiDAR de +0,13 m inclut la constante `LIDAR_AVANCE_M = +0,036 m`
@@ -222,7 +222,7 @@ YOLOv8n + ByteTrack, verrouillage sur identifiant de piste.
 
 | t (s) | Événement | Identifiant | Comportement |
 |---|---|---|---|
-| 28 | Un tiers passe **devant** la cible, occultation | #1 → #1 | **identité maintenue** |
+| 28 | Un tiers passe **devant** la cible, occultation | #1 -> #1 | **identité maintenue** |
 | 40 | La cible sort du champ | #1 abandonné | ré-acquisition sur #5 |
 | 47 | Retour dans le champ | #6 | nouvelle identité, redevient cible |
 | 52 | Retour final | #8 | nouvelle identité, redevient cible |
@@ -233,15 +233,15 @@ de position. À comparer au suivi par couleur du projet de semestre, qui
 perdait la cible dès qu'une surface de teinte similaire apparaissait.
 
 **Comportement de MediaPipe sur le même bag** : la cible est totalement
-perdue lorsqu'une personne passe devant — MediaPipe Pose ne produit qu'un
+perdue lorsqu'une personne passe devant - MediaPipe Pose ne produit qu'un
 seul squelette et n'a aucune notion d'identité. Deux captures au même
 instant (t = 28 s) constituent la figure la plus démonstrative du chapitre.
 
 ### Limite à énoncer honnêtement
 Le système **maintient** l'identité à travers les occultations partielles,
 mais ne la **ré-identifie pas** après une sortie de champ prolongée. Toute
-reprise passe par la politique d'acquisition — « la personne la plus proche
-au centre » — qui peut désigner quelqu'un d'autre.
+reprise passe par la politique d'acquisition - « la personne la plus proche
+au centre » - qui peut désigner quelqu'un d'autre.
 
 En usage réel : un robot qui perd son utilisateur plus d'une demi-seconde
 peut se verrouiller sur un tiers. C'est le problème de la ré-identification
@@ -249,7 +249,7 @@ de personne, que DeepSORT aborde par un descripteur d'apparence appris
 (Wojke et al., 2017).
 
 ### Coût du verrouillage
-48,1 % de détection → 41,5 % de cible verrouillée (bag 01), soit 6,6 points.
+48,1 % de détection -> 41,5 % de cible verrouillée (bag 01), soit 6,6 points.
 Compromis explicite entre réactivité et stabilité d'identité, imposé par
 `n_confirmation = 5` et `n_abandon = 15`.
 
@@ -265,11 +265,11 @@ de ses articulations, et une main fermée offre une surface plus compacte,
 moins de structure interne, donc un signal plus faible.
 
 Le vocabulaire a donc été bâti sur le geste que le détecteur voit bien, la
-discrimination portant sur l'orientation de l'axe de la paume (poignet →
+discrimination portant sur l'orientation de l'axe de la paume (poignet ->
 base du majeur), grandeur stable dès lors que la main est détectée :
 
-- main ouverte, **doigts vers le haut** → STOP (suspend le suivi)
-- main ouverte, **doigts vers le bas** → SUIVRE (reprend le suivi)
+- main ouverte, **doigts vers le haut** -> STOP (suspend le suivi)
+- main ouverte, **doigts vers le bas** -> SUIVRE (reprend le suivi)
 
 Un retour au neutre est exigé entre deux commandes : en baissant le bras
 après un STOP, la main traverse l'orientation basse et déclencherait un
@@ -278,8 +278,8 @@ SUIVRE involontaire.
 ### 7.2 Recadrage adaptatif
 
 À 2 m sur une image 320×240, une main occupe une trentaine de pixels.
-Le nœud recadre une vignette autour de la cible — dimensionnée d'après la
-distance publiée dans `Cible` — puis l'agrandit à 384 px avant inférence.
+Le nœud recadre une vignette autour de la cible - dimensionnée d'après la
+distance publiée dans `Cible` - puis l'agrandit à 384 px avant inférence.
 
 ### 7.3 Portée mesurée
 
@@ -290,13 +290,13 @@ Bags `05_gestes` (contre-jour) et `06_gestes_bon_eclairage`.
 | ~1 m | **92 %** | 59 % |
 | ~2 m | **92 %** | 13 % |
 | ~3 m | **54 %** | 3 % |
-| ~4 m | 0 % | — |
+| ~4 m | 0 % | - |
 | **Global** | **77,7 %** | **22,1 %** |
 
 Détection de personne : 100 % en bon éclairage, 81,9 % à contre-jour.
 Inférence MediaPipe Hands : 11–12 ms.
 
-**L'éclairage est le facteur dominant** — un rapport de 3,5 sur le taux
+**L'éclairage est le facteur dominant** - un rapport de 3,5 sur le taux
 global, bien devant la distance, la résolution ou le prétraitement.
 
 ### 7.4 Apport du recadrage
@@ -306,7 +306,7 @@ global, bien devant la distance, la résolution ou le prétraitement.
 | Avec recadrage | **77,7 %** | **54 %** |
 | Sans recadrage | 65,3 % | 26 % |
 
-Gain de 12 points au global, et un doublement à 3 m — exactement là où il
+Gain de 12 points au global, et un doublement à 3 m - exactement là où il
 doit compter.
 
 ### 7.5 Apport de CLAHE : résultat négatif
@@ -330,14 +330,14 @@ présenter comme tels.
 
 ## 8. Validation des détections MediaPipe
 
-Bag `03_scene_vide` — 543 images d'une pièce encombrée, sans personne.
+Bag `03_scene_vide` - 543 images d'une pièce encombrée, sans personne.
 
 **Résultat : 0,0 % de détection.** MediaPipe n'hallucine pas sur cette
 scène.
 
 **Réserve importante** : ceci ne mesure pas le gain du module de validation,
 mais montre qu'il n'y avait rien à filtrer dans ces conditions. La
-justification théorique du module reste valable — BlazePose emploie un
+justification théorique du module reste valable - BlazePose emploie un
 détecteur de visage comme substitut à un détecteur de personne, et le modèle
 de landmarks est ensuite contraint de produire 33 points dans la région
 proposée, sans pouvoir répondre « il n'y a personne ici » (Bazarevsky et
@@ -358,7 +358,7 @@ Bag `07_demo_suivi`, 67 s, chaîne complète en fonctionnement.
 | v max commandée | 0,350 m/s |
 | v max mesurée (odométrie) | 0,382 m/s |
 
-**Ce que ce bag démontre** : la fiabilité de l'interaction gestuelle — 18
+**Ce que ce bag démontre** : la fiabilité de l'interaction gestuelle - 18
 commandes reconnues, aucune fausse détection apparente, transitions d'état
 cohérentes.
 
@@ -370,7 +370,7 @@ consigne (médiane 1,59 m pour une consigne de 0,70 m). Le minimum atteint,
 **Anomalie à signaler** : l'odométrie dépasse la commande de 9 %. Ne peut
 venir de la rampe d'accélération, qui ne fait que limiter la montée.
 Probable facteur d'échelle d'odométrie (diamètre de roue, glissement des
-pneus tout-terrain) — à présenter comme incertitude de mesure.
+pneus tout-terrain) - à présenter comme incertitude de mesure.
 
 ---
 
@@ -426,7 +426,7 @@ Confirmation : 10 images traitées, retour au neutre obligatoire
 | Recherche déclenchée trop vite | État ATTENTE avant RECHERCHE |
 | Pas de distinction cible / obstacle | Identité de piste ByteTrack |
 | Aucune modalité de commande | Commande gestuelle |
-| — | Chien de garde (spécifique à l'architecture déportée) |
+| - | Chien de garde (spécifique à l'architecture déportée) |
 
 ---
 
@@ -447,12 +447,12 @@ traité ici.
 
 **Ressources de calcul.** Deux nœuds d'inférence simultanés saturent le PC
 en 640×480, ce qui a imposé le 320×240. Piste : export OpenVINO sur iGPU
-Intel (non abouti — la syntaxe `device=intel:gpu` n'existe pas dans
+Intel (non abouti - la syntaxe `device=intel:gpu` n'existe pas dans
 Ultralytics 8.2).
 
 ---
 
-## Annexe — Incidents techniques notables
+## Annexe - Incidents techniques notables
 
 **Pare-feu et découverte DDS.** Ping fonctionnel mais `ros2 topic list` vide :
 ufw bloquait les ports UDP 7400+. Symptôme trompeur, à revérifier à chaque
@@ -463,7 +463,7 @@ changement de sous-réseau.
 suffit pas : cycle d'alimentation complet du robot nécessaire.
 
 **Permissions Docker.** Fichiers créés par les conteneurs appartenant à root
-→ `--user $(id -u):$(id -g)` dans les scripts de lancement.
+-> `--user $(id -u):$(id -g)` dans les scripts de lancement.
 
 **Types de messages personnalisés et rosbag2.** `/cible` n'a pas été
 enregistré par le conteneur générique, qui ne connaît pas
