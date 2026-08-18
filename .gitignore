@@ -1,0 +1,20 @@
+# Artefacts de compilation ROS 2
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Caches Python
+__pycache__/
+*.pyc
+
+# Donnees brutes : trop volumineuses pour un depot
+bags/
+
+# Sorties d'analyse : les videos sont volumineuses,
+# les releves chiffres sont conserves
+resultats/**/*.mp4
+resultats/**/*.png
+
+# Divers
+*.tar.gz
+tree.txt

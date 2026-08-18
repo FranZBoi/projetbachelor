@@ -1,0 +1,26 @@
+FROM ros:humble-ros-base
+
+# Outils ROS 2 et dependances systeme.
+# rosidl-default-generators est requis pour compiler le paquet de messages.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-pip \
+    ros-humble-rosbag2 \
+    ros-humble-rosbag2-storage-mcap \
+    ros-humble-cv-bridge \
+    ros-humble-rosidl-default-generators \
+    ros-humble-teleop-twist-keyboard \
+    && rm -rf /var/lib/apt/lists/*
+
+# MediaPipe impose NumPy 1.x : NumPy 2 provoque des erreurs d'ABI.
+RUN pip3 install --no-cache-dir \
+    mediapipe==0.10.14 \
+    opencv-python==4.10.0.84 \
+    numpy==1.26.4
+
+# Pre-telechargement des trois modeles de pose. Sans cela, MediaPipe les
+# recupere au premier appel, ce qui est perdu a chaque conteneur ephemere
+# et rend le demarrage dependant du reseau.
+RUN python3 -c "import numpy as np, mediapipe as mp; img=np.zeros((240,320,3),dtype=np.uint8); [mp.solutions.pose.Pose(model_complexity=c).process(img) for c in (0,1,2)]"
+
+WORKDIR /ros2_ws
+CMD ["bash"]
