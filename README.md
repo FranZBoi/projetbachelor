@@ -2,6 +2,8 @@
 
 Travail de bachelor - HEPIA - Francesco Corvaglia - 2026
 
+📄 **[Mémoire (PDF)](docs/memoire_bachelor_corvaglia_2026.pdf)**
+
 Suivi autonome d'une personne par un robot Husarion ROSbot 2 Pro, sans
 équipement porté par la cible. La détection repose sur YOLO et le suivi
 d'identité sur ByteTrack, l'estimation de distance sur la fusion entre la
@@ -21,12 +23,13 @@ réseau, l'ordinateur embarqué ne disposant pas de la puissance nécessaire.
 | `docker` | Construction des deux environnements logiciels |
 | `configRobot` | Configuration relevée sur le robot |
 | `resultats` | Relevés chiffrés des mesures présentées dans le mémoire |
+| `docs` | Mémoire du travail de bachelor |
 
-Les enregistrements de capteurs ne figurent pas sur ce dépôt en raison de leur volume. Leurs conditions de réalisation sont décrites dans les annexes du mémoire.
+Les enregistrements de capteurs ne figurent pas sur ce dépôt en raison de leur volume. Leurs conditions de réalisation sont décrites dans l'annexe 5 du [mémoire](docs/memoire_bachelor_corvaglia_2026.pdf).
 
 ## Mise en œuvre
 
-Voir les annexes 2 et 3 du mémoire pour la procédure complète.
+Voir les annexes 2 et 3 du [mémoire](docs/memoire_bachelor_corvaglia_2026.pdf) pour la procédure complète.
 
 ```bash
 docker build -t bachelor-mediapipe -f docker/Dockerfile.mediapipe .
